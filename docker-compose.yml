@@ -1,0 +1,39 @@
+services:
+  service_a:
+    build: ./service_a
+    container_name: service_a
+    ports:
+      - "6767:6767"
+      - "50051:50051"
+    networks:
+      - microservices_net
+
+  service_b:
+    build: ./service_b
+    container_name: service_b
+    ports:
+      - "8001:8001"
+    environment:
+      - SERVICE_A_GRPC_HOST=service_a:50051
+    depends_on:
+      - service_a
+    networks:
+      - microservices_net
+
+  service_c:
+    build: ./service_c
+    container_name: service_c
+    ports:
+      - "8002:8002"
+    environment:
+      - SERVICE_A_URL=http://service_a:6767
+      - SERVICE_B_URL=http://service_b:8001
+    depends_on:
+      - service_a
+      - service_b
+    networks:
+      - microservices_net
+
+networks:
+  microservices_net:
+    driver: bridge
